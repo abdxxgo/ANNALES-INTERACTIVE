@@ -241,6 +241,7 @@
     margin-bottom: 0;
   }
 </style>
+<link rel="stylesheet" href="exam-session.css?v=1">
 </head>
 <body>
 
@@ -272,7 +273,7 @@
     </div>
     <div class="actions-group">
       <button class="secondary" onclick="revealAll()">Tout révéler</button>
-      <button class="secondary" onclick="resetAll()">Recommencer</button>
+      <button class="secondary" onclick="restartExam()">Recommencer</button>
       <button class="secondary" onclick="toggleTheme()" title="Changer le thème">
         <span id="theme-icon">🌙</span>
       </button>
@@ -978,6 +979,7 @@
   </div>
 </div>
 
+<script src="exam-session.js?v=1" data-return-to="d1/t2/index.html"></script>
 <script>
   const questions = [
   {
@@ -1666,6 +1668,7 @@
   }
 
   function toggleExplanation(qIdx, forceShow = false) {
+    if (legacyExam?.withholding) return;
     const exp = document.getElementById(`exp-${qIdx}`);
     if (!exp) return;
     if (forceShow) exp.classList.add('visible');
@@ -1673,6 +1676,7 @@
   }
 
   function revealAll() {
+    if (legacyExam?.withholding) return;
     questions.forEach((q, idx) => {
       validate(idx, true);
       toggleExplanation(idx, true);
@@ -1680,6 +1684,7 @@
   }
 
   function validate(qIdx, isAutomatic = false) {
+    if (legacyExam?.record(qIdx)) return;
     if (answered.has(qIdx)) return;
     const q = questions[qIdx];
     let isCorrect = false;
@@ -1741,10 +1746,21 @@
       document.getElementById('score').innerText = score;
     }
   }
+  const legacyExam = window.SOSExamSession?.createLegacy({
+    count: questions.length,
+    grade: validate,
+    reset: resetAll,
+    getScore: () => score,
+  });
+  function restartExam() {
+    if (legacyExam) legacyExam.choose();
+    else resetAll();
+  }
+  legacyExam?.choose();
 </script>
 
   <!-- Bouton Retour à l'accueil -->
-  <a href="d1.html" style="position: fixed; bottom: 20px; left: 20px; z-index: 1000; display:inline-flex; align-items:center; gap:8px; color:var(--text, #fff); text-decoration:none; font-weight: 500; background: var(--card, #1e1e2d); padding: 10px 16px; border-radius: 50px; border: 1px solid var(--border, #333); box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: all 0.2s;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
+  <a href="d1.html" data-sos-exit-fallback style="position: fixed; bottom: 20px; left: 20px; z-index: 1000; display:inline-flex; align-items:center; gap:8px; color:var(--text, #fff); text-decoration:none; font-weight: 500; background: var(--card, #1e1e2d); padding: 10px 16px; border-radius: 50px; border: 1px solid var(--border, #333); box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: all 0.2s;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
     Retour à l'accueil
   </a>

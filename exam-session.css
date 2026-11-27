@@ -1,0 +1,108 @@
+:root {
+  --sos-exam-surface: #fff;
+  --sos-exam-text: #172340;
+  --sos-exam-muted: #4b5971;
+  --sos-exam-border: #d1dbe8;
+  --sos-exam-primary: #163975;
+  --sos-exam-on-primary: #fff;
+  --sos-exam-tint: #edf4ff;
+  --sos-exam-danger: #a12436;
+}
+
+:root[data-theme="dark"] {
+  --sos-exam-surface: #151e31;
+  --sos-exam-text: #eef5ff;
+  --sos-exam-muted: #b1bfd5;
+  --sos-exam-border: #42536e;
+  --sos-exam-primary: #88b8ff;
+  --sos-exam-on-primary: #11223e;
+  --sos-exam-tint: #203355;
+  --sos-exam-danger: #a33044;
+}
+
+.sos-exam-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 2rem), 29rem);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: clamp(1.15rem, 5vw, 2rem);
+  border: 1px solid var(--sos-exam-border);
+  border-radius: 1.25rem;
+  color: var(--sos-exam-text);
+  background: var(--sos-exam-surface);
+  box-shadow: 0 18px 70px rgb(12 20 45 / 25%);
+}
+
+.sos-exam-dialog::backdrop { background: rgb(8 15 34 / 65%); }
+.sos-exam-dialog h2, .sos-exam-result h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; }
+.sos-exam-dialog p { margin: .8rem 0 1.2rem; color: var(--sos-exam-muted); }
+.sos-exam-modes { display: grid; gap: .7rem; margin: 1.25rem 0 1rem; }
+.sos-exam-mode {
+  display: grid;
+  gap: .3rem;
+  width: 100%;
+  padding: .85rem 1rem;
+  color: var(--sos-exam-text);
+  background: var(--sos-exam-tint);
+  border: 1px solid var(--sos-exam-border);
+  border-radius: .85rem;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sos-exam-mode:hover { border-color: var(--sos-exam-primary); }
+.sos-exam-mode span { color: var(--sos-exam-muted); font-size: .9rem; }
+.sos-exam-dialog-actions { display: flex; flex-wrap: wrap; gap: .55rem; justify-content: flex-end; }
+.sos-exam-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .45rem .85rem;
+  border: 1px solid var(--sos-exam-border);
+  border-radius: .8rem;
+  color: var(--sos-exam-text);
+  background: var(--sos-exam-surface);
+  font: 650 .88rem/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sos-exam-link { color: var(--sos-exam-primary); }
+.sos-exam-primary { background: var(--sos-exam-primary); color: var(--sos-exam-on-primary); border-color: transparent; }
+.sos-exam-danger { background: var(--sos-exam-danger); color: #fff; border-color: transparent; }
+.sos-exam-dialog :focus-visible, .sos-exam-toolbar :focus-visible { outline: 2px solid var(--sos-exam-primary); outline-offset: 3px; }
+.sos-exam-toolbar {
+  position: fixed;
+  z-index: 45;
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  left: .75rem;
+  right: .75rem;
+  bottom: .75rem;
+  inset-inline: max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right));
+  bottom: max(.75rem, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.sos-exam-toolbar button { pointer-events: auto; box-shadow: 0 4px 16px rgb(12 20 45 / 18%); }
+.sos-exam-dialog [hidden], .sos-exam-toolbar[hidden], .sos-exam-toolbar [hidden], .sos-exam-result[hidden],
+[data-sos-exam] [data-sos-exit-fallback],
+[data-sos-exam="deferred"] [data-sos-exam-score],
+[data-sos-exam="deferred"] [onclick^="revealAll("],
+[data-sos-exam="deferred"] [onclick^="toggleExplanation("] { display: none !important; }
+body[data-sos-exam] { padding-bottom: 4rem; padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+body:has(.sos-exam-dialog[open]) { overflow: hidden; }
+.sos-exam-result {
+  margin: 0 0 1rem;
+  padding: 1.1rem;
+  color: var(--sos-exam-text);
+  background: var(--sos-exam-surface);
+  border: 1px solid var(--sos-exam-border);
+  border-radius: 1rem;
+  scroll-margin-top: 1rem;
+}
+.sos-exam-result p { margin: .5rem 0 0; font-weight: 700; }
+
+@media (max-width: 1023px) {
+  body.panel-open .sos-exam-toolbar { visibility: hidden; }
+}

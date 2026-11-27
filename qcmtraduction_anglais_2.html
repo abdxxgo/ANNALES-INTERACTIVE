@@ -169,6 +169,7 @@
     margin-bottom: 0;
   }
 </style>
+<link rel="stylesheet" href="exam-session.css?v=1">
 </head>
 <body>
 
@@ -196,7 +197,7 @@
     <div>Avancée : <b id="progress">0</b> / 15</div>
     <div>Score : <b id="score">0</b> / 15</div>
     <button class="secondary" onclick="revealAll()">Tout révéler</button>
-    <button class="secondary" onclick="resetAll()">Recommencer</button>
+    <button class="secondary" onclick="restartExam()">Recommencer</button>
   </div>
 
   <div id="questions-container">
@@ -504,6 +505,7 @@
   </div>
 </div>
 
+<script src="exam-session.js?v=1" data-return-to="d1/t4/index.html"></script>
 <script>
   const questions = [{"type":"qcm","prompt":"Traduisez en anglais: \"Série de cas\"","choices":["Case Report","Case Series","Case Study","Series of Cases"],"answerIndex":1,"correctAnswerText":"","explanation":"\"Case Series\" est la traduction standard pour une série de cas en épidémiologie, décrivant une suite d'observations cliniques.","id":"q-1781723370979-0"},{"type":"qcm","prompt":"Traduisez en anglais: \"Essai clinique contrôlé\"","choices":["Clinical Controlled Trial","Controlled Clinical Study","Controlled Clinical Trial","Clinical Trial Control"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Controlled Clinical Trial\" est le terme exact pour un essai clinique où les conditions sont contrôlées afin de comparer l'efficacité de traitements.","id":"q-1781723370979-1"},{"type":"qcm","prompt":"Traduisez en anglais: \"Méta-analyse\"","choices":["Meta-Study","Analysis Meta","Meta-Analysis","Overall Analysis"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Meta-Analysis\" est le terme internationalement reconnu pour une étude qui combine les résultats de plusieurs études indépendantes.","id":"q-1781723370979-2"},{"type":"qcm","prompt":"Traduisez en anglais: \"Critères d'éligibilité\"","choices":["Selection Criteria","Inclusion Criteria","Eligibility Criteria","Admissibility Criteria"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Eligibility Criteria\" est la traduction correcte pour les conditions requises pour qu'un participant puisse être inclus dans une étude.","id":"q-1781723370979-3"},{"type":"qcm","prompt":"Traduisez en anglais: \"Recueil et synthèse de données\"","choices":["Data Collection and Summary","Data Gathering and Synthesis","Data Extraction and Synthesis","Data Retrieval and Analysis"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Data Extraction and Synthesis\" décrit le processus de collecte et de combinaison des données issues de différentes sources pour une analyse globale.","id":"q-1781723370979-4"},{"type":"qcm","prompt":"Traduisez en anglais: \"ont obtenu une rémission\"","choices":["got remission","achieved remission","obtained remission","reached remission"],"answerIndex":1,"correctAnswerText":"","explanation":"\"achieved remission\" est l'expression idiomatique correcte et la plus courante en anglais médical pour indiquer qu'un patient est entré en rémission.","id":"q-1781723370979-5"},{"type":"qcm","prompt":"Traduisez en anglais: \"n'ont pas donné leur consentement\"","choices":["didn't provide consent","refused consent","did not give consent","no consent given"],"answerIndex":2,"correctAnswerText":"","explanation":"\"did not give consent\" est la formulation standard et formelle pour exprimer un refus de consentement dans un contexte de recherche.","id":"q-1781723370979-6"},{"type":"qcm","prompt":"Traduisez en anglais: \"ont été randomisés\"","choices":["were randomized","randomized","underwent randomization","got randomized"],"answerIndex":2,"correctAnswerText":"","explanation":"\"underwent randomization\" est une expression formelle et précise, utilisée pour décrire le processus par lequel les participants sont assignés aléatoirement à des groupes d'étude.","id":"q-1781723370979-7"},{"type":"qcm","prompt":"Traduisez en anglais: \"ont été perdus de vue\"","choices":["lost sight of","were lost from study","were lost to follow-up","lost track of"],"answerIndex":2,"correctAnswerText":"","explanation":"\"were lost to follow-up\" est le terme spécifique en recherche pour les participants qui ne peuvent plus être contactés ou suivis pendant une étude.","id":"q-1781723370979-8"},{"type":"qcm","prompt":"Traduisez en anglais: \"Effet indésirable\"","choices":["Bad effect","Negative outcome","Adverse effect","Undesirable effect"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Adverse effect\" est le terme médical standard pour un effet non souhaité ou nocif d'un traitement ou d'une intervention.","id":"q-1781723370979-9"},{"type":"qcm","prompt":"Traduisez en anglais: \"Délai d'apparition des effets\"","choices":["Effect delay","Time of appearance","Onset delay","Delay of effects"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Onset delay\" ou \"time to onset\" sont les traductions précises pour le temps écoulé avant l'apparition des effets d'une intervention ou d'une maladie.","id":"q-1781723370979-10"},{"type":"qcm","prompt":"Traduisez en anglais: \"Intervalle de confiance\"","choices":["Reliability interval","Confidence interval","Trust interval","Certainty interval"],"answerIndex":1,"correctAnswerText":"","explanation":"\"Confidence interval\" est le terme statistique standard utilisé pour exprimer la précision d'une estimation.","id":"q-1781723370979-11"},{"type":"qcm","prompt":"Traduisez en anglais: \"Taux d'incidence\"","choices":["Rate of incidence","Incidence ratio","Incidence rate","Occurrence rate"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Incidence rate\" est le terme épidémiologique correct pour mesurer la fréquence de nouvelles maladies ou événements dans une population sur une période donnée.","id":"q-1781723370979-12"},{"type":"qcm","prompt":"Traduisez en anglais: \"Facteur de confusion\"","choices":["Confusion factor","Disturbing factor","Confounding factor","Mixing factor"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Confounding factor\" (ou \"confounder\") est le terme exact en épidémiologie pour une variable qui influence à la fois la variable dépendante et la variable indépendante, créant une association fallacieuse.","id":"q-1781723370979-13"},{"type":"qcm","prompt":"Traduisez en anglais: \"Méthode à double insu (double aveugle)\"","choices":["Double-blind study","Two-blind method","Double-blind method","Blind method"],"answerIndex":2,"correctAnswerText":"","explanation":"\"Double-blind method\" est le terme standard pour une étude où ni les participants ni les chercheurs ne connaissent l'affectation des traitements, afin de réduire les biais.","id":"q-1781723370979-14"}];
   let score = 0;
@@ -548,6 +550,7 @@
   }
 
   function toggleExplanation(qIdx, forceShow = false) {
+    if (legacyExam?.withholding) return;
     const exp = document.getElementById(`exp-${qIdx}`);
     if (!exp) return;
     if (forceShow) exp.classList.add('visible');
@@ -555,6 +558,7 @@
   }
 
   function revealAll() {
+    if (legacyExam?.withholding) return;
     questions.forEach((q, idx) => {
       validate(idx, true);
       toggleExplanation(idx, true);
@@ -562,6 +566,7 @@
   }
 
   function validate(qIdx, isAutomatic = false) {
+    if (legacyExam?.record(qIdx)) return;
     if (answered.has(qIdx)) return;
     const q = questions[qIdx];
     let isCorrect = false;
@@ -612,10 +617,21 @@
       document.getElementById('score').innerText = score;
     }
   }
+  const legacyExam = window.SOSExamSession?.createLegacy({
+    count: questions.length,
+    grade: validate,
+    reset: resetAll,
+    getScore: () => score,
+  });
+  function restartExam() {
+    if (legacyExam) legacyExam.choose();
+    else resetAll();
+  }
+  legacyExam?.choose();
 </script>
 
   <!-- Bouton Retour à l'accueil -->
-  <a href="d1.html" style="position: fixed; bottom: 20px; left: 20px; z-index: 1000; display:inline-flex; align-items:center; gap:8px; color:var(--text, #fff); text-decoration:none; font-weight: 500; background: var(--card, #1e1e2d); padding: 10px 16px; border-radius: 50px; border: 1px solid var(--border, #333); box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: all 0.2s;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
+  <a href="d1.html" data-sos-exit-fallback style="position: fixed; bottom: 20px; left: 20px; z-index: 1000; display:inline-flex; align-items:center; gap:8px; color:var(--text, #fff); text-decoration:none; font-weight: 500; background: var(--card, #1e1e2d); padding: 10px 16px; border-radius: 50px; border: 1px solid var(--border, #333); box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: all 0.2s;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
     Retour à l'accueil
   </a>
