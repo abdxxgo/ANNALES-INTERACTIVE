@@ -30,6 +30,14 @@
     return panel;
   }
 
+  function sectionName(section) {
+    return (section ?? "").trim().replace(/^[eé]l[eé]ment\s+d['’][eé]preuve\s*:\s*/i, "");
+  }
+
+  function isIndependentQuestion(section) {
+    return /^s?qi(?=\s*\d|\b)/i.test(sectionName(section));
+  }
+
   function create({ start, finish }) {
     let mode = null;
     let revealed = false;
@@ -65,7 +73,7 @@
 
     for (const [value, title, description] of [
       ["immediate", "Correction après chaque question", "Vois le corrigé dès que tu valides ta réponse."],
-      ["deferred", "Correction à la fin", "Retrouve ta note et toutes les corrections après avoir terminé."],
+      ["deferred", "Correction à la fin", "Vois ta note et les corrigés à la fin. Tu peux revoir tes réponses aux SQI avant de terminer. Chaque réponse de DP est verrouillée après validation."],
     ]) {
       const choice = button("", () => select(value), "sos-exam-mode");
       choice.append(node("strong", title), node("span", description));
@@ -89,8 +97,20 @@
     };
   }
 
-  function createLegacy({ count, grade, reset, getScore }) {
+  function createLegacy({ count, questions = [], grade, reset, getScore }) {
     const saved = new Set();
+    let previousIndependent = true;
+    const independent = questions.map(({ section, qNumber }, index) => {
+      const title = sectionName(section);
+      if (title && !/^(?:[eé]preuve\s*:\s*)?DFG3\b/i.test(title)) {
+        previousIndependent = isIndependentQuestion(title);
+      } else if (Number(qNumber) !== Number(questions[index - 1]?.qNumber) + 1) {
+        // Older exports can repeat the exam title inside a dossier with continuous numbering.
+        previousIndependent = true;
+      }
+      return previousIndependent;
+    });
+    const submitButtons = Array.from({ length: count }, (_, index) => document.getElementById("btn-val-" + index));
     const scoreLabel = document.getElementById("score").parentElement;
     const progress = document.getElementById("progress");
     const result = node("section", "", "sos-exam-result");
@@ -102,8 +122,7 @@
 
     const session = create({
       start() {
-        for (const index of saved) {
-          const validate = document.getElementById("btn-val-" + index);
+        for (const validate of submitButtons) {
           if (validate) validate.textContent = "Valider";
         }
         saved.clear();
@@ -115,7 +134,10 @@
       finish() {
         if (!session.withholding || saved.size !== count) return;
         session.reveal();
-        for (let index = 0; index < count; index++) grade(index, true);
+        submitButtons.forEach((validate, index) => {
+          if (validate) validate.textContent = "Réponse enregistrée";
+          grade(index, true);
+        });
         const heading = node("h2", "Annale terminée");
         heading.tabIndex = -1;
         result.append(heading, node("p", getScore().toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " / " + count + " points"));
@@ -130,15 +152,18 @@
       get withholding() { return session.withholding; },
       record(index) {
         if (!session.withholding) return false;
-        if (saved.has(index)) return true;
+        const editing = saved.has(index);
+        const editable = independent[index];
+        if (editing && !editable) return true;
         const inputs = document.querySelectorAll(`input[name="q-${index}"], #input-${index}`);
-        const validate = document.getElementById("btn-val-" + index);
-        inputs.forEach((input) => { input.disabled = true; });
+        const validate = submitButtons[index];
+        inputs.forEach((input) => { input.disabled = !editing; });
         if (validate) {
-          validate.disabled = true;
-          validate.textContent = "Réponse enregistrée";
+          validate.disabled = !editable;
+          validate.textContent = editing ? "Valider la modification" : editable ? "Modifier ma réponse" : "Réponse enregistrée";
         }
-        saved.add(index);
+        if (editing) saved.delete(index);
+        else saved.add(index);
         progress.textContent = saved.size;
         session.setReady(saved.size === count);
         return true;
@@ -146,5 +171,5 @@
     };
   }
 
-  window.SOSExamSession = { create, createLegacy };
+  window.SOSExamSession = { create, createLegacy, isIndependentQuestion };
 })();

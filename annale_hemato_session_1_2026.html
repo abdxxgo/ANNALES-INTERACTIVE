@@ -979,7 +979,7 @@
   </div>
 </div>
 
-<script src="exam-session.js?v=1" data-return-to="d1/t2/index.html"></script>
+<script src="exam-session.js?v=2" data-return-to="d1/t2/index.html"></script>
 <script>
   const questions = [
   {
@@ -1748,6 +1748,7 @@
   }
   const legacyExam = window.SOSExamSession?.createLegacy({
     count: questions.length,
+    questions,
     grade: validate,
     reset: resetAll,
     getScore: () => score,
