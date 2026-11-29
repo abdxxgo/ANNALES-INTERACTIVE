@@ -38,6 +38,46 @@
     return /^s?qi(?=\s*\d|\b)/i.test(sectionName(section));
   }
 
+  function correctionList(text, optionCount) {
+    if (optionCount < 2) return null;
+    const verdictPattern = /^(?:\(\s*)?(?:vrai|faux|valide|à cocher|à écarter|neutralisé[e]?|indispensable|inacceptable|contre-indiqué[e]?|oui|non)(?=\s|[.,:;)]|$)/i;
+    const candidates = [];
+    for (const match of text.matchAll(/([A-Z][.)])\s+(?=\S)/g)) {
+      const label = match[1];
+      const letter = label[0];
+      if (letter.charCodeAt(0) - 65 >= optionCount) continue;
+      const before = text.slice(0, match.index);
+      const contentStart = match.index + match[0].length;
+      const hasVerdict = verdictPattern.test(text.slice(contentStart));
+      const startsItem = /(?:^|\n)[^\S\n]*$|[.!?;:·•|]\s*$/.test(before);
+      if (startsItem || (hasVerdict && /\s$/.test(before))) {
+        candidates.push({ label, letter, start: match.index, contentStart, hasVerdict });
+      }
+    }
+    const verdictLetters = new Set(candidates.filter((item) => item.hasVerdict).map((item) => item.letter));
+    const items = candidates.filter(({ letter, hasVerdict }) => hasVerdict || !verdictLetters.has(letter));
+    if (new Set(items.map((item) => item.letter)).size < 2) return null;
+
+    const block = node("div");
+    const stripDivider = (value) => value.trim().replace(/\s*[·•|]$/, "");
+    const intro = stripDivider(text.slice(0, items[0].start));
+    if (intro) block.append(node("p", intro));
+    const list = node("ul", "", "sos-exam-correction-list");
+    list.setAttribute("role", "list");
+    items.forEach((item, index) => {
+      const line = node("li");
+      const content = text.slice(item.contentStart, items[index + 1]?.start ?? text.length);
+      line.append(node("strong", item.label + " "), node("span", stripDivider(content)));
+      list.append(line);
+    });
+    block.append(list);
+    return block;
+  }
+
+  function formatCorrection(text, optionCount) {
+    return correctionList(text, optionCount) ?? node("p", text);
+  }
+
   function create({ start, finish, notice }) {
     let mode = null;
     let revealed = false;
@@ -112,6 +152,14 @@
       return previousIndependent;
     });
     const submitButtons = Array.from({ length: count }, (_, index) => document.getElementById("btn-val-" + index));
+    questions.forEach((question, index) => {
+      const explanation = document.getElementById("exp-" + index)?.lastElementChild;
+      const heading = explanation?.firstElementChild;
+      if (heading?.tagName !== "STRONG" || explanation.children.length !== 2 || heading.nextElementSibling?.tagName !== "BR") return;
+      const text = [...explanation.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE).map((child) => child.textContent).join("");
+      const formatted = correctionList(text, question.choices?.length ?? 0);
+      if (formatted) explanation.replaceChildren(heading, formatted);
+    });
     const scoreLabel = document.getElementById("score").parentElement;
     const progress = document.getElementById("progress");
     const result = node("section", "", "sos-exam-result");
@@ -172,5 +220,5 @@
     };
   }
 
-  window.SOSExamSession = { create, createLegacy, isIndependentQuestion };
+  window.SOSExamSession = { create, createLegacy, isIndependentQuestion, formatCorrection };
 })();
