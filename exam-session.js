@@ -38,11 +38,12 @@
     return /^s?qi(?=\s*\d|\b)/i.test(sectionName(section));
   }
 
-  function create({ start, finish }) {
+  function create({ start, finish, notice }) {
     let mode = null;
     let revealed = false;
 
     const chooser = dialog("sos-exam-mode-label", "Quand veux-tu voir le corrigé ?");
+    if (notice) chooser.append(node("p", notice, "sos-exam-notice"));
     const modeButtons = node("div", "", "sos-exam-modes");
 
     const confirmExit = dialog("sos-exam-exit-label", "Quitter l’annale ?");
